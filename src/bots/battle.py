@@ -19,7 +19,7 @@ def create_bot():
         logger.info(f"We have logged in as {bot.user}")
 
     @bot.tree.command(name="timeout_battle", description="バトルのために他人をtimeout")
-    async def hello(interaction: discord.Interaction):
+    async def weapon(interaction: discord.Interaction):
         interaction_user_id = interaction.user.id
 
         timeouted_ids = set()
@@ -38,7 +38,9 @@ def create_bot():
 
         await asyncio.gather(
             *(
-                member.timeout(datetime.timedelta(minutes=1.0))
+                member.timeout(
+                    datetime.timedelta(minutes=1.0), reason="バトルボタンBOTによる攻撃"
+                )
                 for member in timeouted_members
             )
         )
