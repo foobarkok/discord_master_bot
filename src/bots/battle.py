@@ -51,7 +51,7 @@ def create_bot():
 
         else:
             await interaction.response.send_message(
-                "timeoutする相手がいません", ephemeral=True
+                "あなたにはtimeoutする相手がいません", ephemeral=True
             )
 
     return bot
