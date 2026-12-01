@@ -36,16 +36,23 @@ def create_bot():
                         timeouted_members.append(member)
                         timeouted_ids.add(member.id)
 
-        await asyncio.gather(
-            *(
-                member.timeout(
-                    datetime.timedelta(minutes=1.0), reason="バトルボタンBOTによる攻撃"
+        if timeouted_members:
+            await asyncio.gather(
+                *(
+                    member.timeout(
+                        datetime.timedelta(minutes=1.0),
+                        reason="バトルボタンBOTによる攻撃",
+                    )
+                    for member in timeouted_members
                 )
-                for member in timeouted_members
             )
-        )
 
-        await interaction.response.send_message("攻撃しました")
+            await interaction.response.send_message("攻撃しました")
+
+        else:
+            await interaction.response.send_message(
+                "timeoutする相手がいません", ephemeral=True
+            )
 
     return bot
 
