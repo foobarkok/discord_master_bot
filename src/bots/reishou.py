@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import re
+import time
 
 import discord
 from discord.ext import commands
@@ -85,6 +86,10 @@ def remove_blanks(s: str) -> str:
     return result
 
 
+INTERVAL = 0.5
+last_detected_time = 0
+
+
 def create_bot():
     intents = discord.Intents.none()
     intents.message_content = True
@@ -98,6 +103,11 @@ def create_bot():
 
     @bot.event
     async def on_message(message: discord.Message):
+        global last_detected_time
+        if last_detected_time + INTERVAL > time.time():
+            return
+        last_detected_time = time.time()
+
         if reishou_pattern.search(remove_blanks(message.content)):
             await asyncio.gather(
                 message.add_reaction("\N{REVERSED HAND WITH MIDDLE FINGER EXTENDED}"),
