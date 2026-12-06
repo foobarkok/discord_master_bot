@@ -121,7 +121,23 @@ async def hello(interaction: discord.Interaction):
 
 @master_bot.tree.command(name="info", description="get bot list")
 async def get_info(interaction: discord.Interaction):
-    await interaction.response.send_message(await bm.get_info())
+    info = await bm.get_info()
+
+    embed = discord.Embed(title="Bot List", color=discord.Colour.green())
+
+    longest_name_len = max(len(name) for name, _status in info)
+
+    txt = []
+    for name, status in info:
+        txt.append(
+            f"{name}"
+            + " " * (longest_name_len - len(name) + 2)
+            + ("Running" if status else "Not Running")
+        )
+
+    embed.add_field(name="", value="```" + "\n".join(txt) + "```", inline=False)
+
+    await interaction.response.send_message(embed=embed)
 
 
 @master_bot.tree.command(name="stop", description="stop a child-bot")
@@ -157,6 +173,9 @@ async def main():
     bm = ChildBotsManager(master_bot)
     bots_dir = Path(__file__).parent / "bots"
     for item in bots_dir.iterdir():
+        if item.name.startswith("__"):
+            continue
+
         if item.is_dir():
             name = item.name
         elif item.suffix == ".py":

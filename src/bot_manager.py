@@ -89,14 +89,12 @@ class ChildBotsManager:
             if tmp:
                 return tmp
 
-    async def get_info(self) -> str:
+    async def get_info(self) -> list[tuple[str, bool]]:
         result = []
 
         for name in self.modules:
             bot = self.child_bots[name]
-            status = "Running"
-            if (not bot) or bot.is_closed():
-                status = "Not Running"
-            result.append(f"{name}: {status}")
+            status = bot and (not bot.is_closed())
+            result.append((name, status))
 
-        return "\n".join(result)
+        return result
