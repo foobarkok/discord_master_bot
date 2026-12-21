@@ -197,7 +197,7 @@ async def main():
             tmp = await bm.start_child(name)
             if tmp:
                 print(tmp)
-                break
+                return
 
     await master_bot.start(environ["MASTER_TOKEN"])
 
