@@ -170,6 +170,8 @@ async def reboot_bot(interaction: discord.Interaction, name: str):
 async def main():
     global bm
 
+    disabled_names = environ.get("DISABLED_BOTS", "").split(",")
+
     bm = ChildBotsManager(master_bot)
     bots_dir = Path(__file__).parent / "bots"
     for item in bots_dir.iterdir():
@@ -186,10 +188,17 @@ async def main():
         module = importlib.import_module(f"bots.{name}")
         bm.register(name, module)
 
-    tmp = await bm.start_all()
+    """tmp = await bm.start_all()
     if tmp:
         print(tmp)
-        return
+        return"""
+    for name in bm.modules:
+        if name not in disabled_names:
+            tmp = await bm.start_child(name)
+            if tmp:
+                print(tmp)
+                break
+
     await master_bot.start(environ["MASTER_TOKEN"])
 
 
