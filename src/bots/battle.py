@@ -22,19 +22,26 @@ def create_bot():
     async def weapon(interaction: discord.Interaction):
         interaction_user_id = interaction.user.id
 
-        timeouted_ids = set()
-        timeouted_members: list[discord.Member] = []
+        notimeout_ids: set[int] = {interaction_user_id}
 
         assert isinstance(interaction.user, discord.Member)
+
+        for role in interaction.user.roles:
+            name = role.name
+            if name.startswith("battle_"):
+                for member in role.members:
+                    notimeout_ids.add(member.id)
+
+        timeouted_members: dict[int, discord.Member] = {}
+
         for role in interaction.user.roles:
             name = role.name
             if name.startswith("battle"):
                 for member in role.members:
-                    if member.id == interaction_user_id:
-                        continue
-                    if not (member.id in timeouted_ids):
-                        timeouted_members.append(member)
-                        timeouted_ids.add(member.id)
+                    if (member.id not in notimeout_ids) and (
+                        member.id not in timeouted_members
+                    ):
+                        timeouted_members[member.id] = member
 
         if timeouted_members:
             await asyncio.gather(
@@ -43,7 +50,7 @@ def create_bot():
                         datetime.timedelta(minutes=1.0),
                         reason="バトルボタンBOTによる攻撃",
                     )
-                    for member in timeouted_members
+                    for member in timeouted_members.values()
                 )
             )
 
